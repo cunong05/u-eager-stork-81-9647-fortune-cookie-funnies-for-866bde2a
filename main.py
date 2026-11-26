@@ -1,27 +1,37 @@
-#!/usr/bin/env python3
-"""Fortune Cookie Funnies — make.fun bounty entry.
+"""Fortune slip saver.
 
-Writes one fortune-cookie line to /output/entry.txt (outDir is the literal "/output", per the kit).
+This little script keeps one witty fortune line and drops it into a
+plain text file, ready to be picked up as a contest entry.
 """
 
 import os
+import sys
 
-# The cookie always knows.
-ENTRY = "The bug you fix at 3 a.m. will return on Monday wearing a trench coat and a fake mustache."
+# A late-night debugging joke, dressed up for Monday morning.
+fortune_line = "The bug you fix at 3 a.m. will return on Monday wearing a trench coat and a fake mustache."
+destination_folder = "/output"
+destination_file = os.path.join(destination_folder, "entry.txt")
 
-OUT_DIR = "/output"
-OUT_PATH = os.path.join(OUT_DIR, "entry.txt")
+
+def check_fortune(text):
+    """Make sure the fortune is usable before anything is written."""
+    if not text:
+        print("Error: the fortune line is empty.", file=sys.stderr)
+        raise SystemExit(1)
+    if "\n" in text or "\r" in text:
+        print("Error: the fortune must stay on a single line.", file=sys.stderr)
+        raise SystemExit(1)
+    if len(text) < 1 or len(text) > 120:
+        print("Error: the fortune must be between 1 and 120 characters long.", file=sys.stderr)
+        raise SystemExit(1)
 
 
-def main() -> None:
-    entry = ENTRY.strip()
-    assert entry, "entry must not be empty"
-    assert "\n" not in entry, "entry must be a single line"
-    assert 1 <= len(entry) <= 120, f"entry must be 1-120 chars, got {len(entry)}"
-    os.makedirs(OUT_DIR, exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
-        f.write(entry)
-    print(f"Wrote {len(entry)} characters to {OUT_PATH}")
+def main():
+    check_fortune(fortune_line)
+    os.makedirs(destination_folder, exist_ok=True)
+    with open(destination_file, "w", encoding="utf-8") as handle:
+        handle.write(fortune_line)
+    print(f"Saved {len(fortune_line)} characters to {destination_file}")
 
 
 if __name__ == "__main__":
